@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pinch detector · Vagif Ismayilov</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;background:#091424;color:#edf6ff;padding:5vw;font:16px/1.6 system-ui}small{font:12px monospace;letter-spacing:.16em;color:#73edce}h1{font-size:clamp(38px,5.6vw,72px);line-height:1.08;letter-spacing:-.055em;margin:22px 0 40px}main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,1fr);gap:5%;align-items:start}canvas,#view{width:100%;background:#11253a;display:block;border:1px solid #29405b;border-radius:16px}canvas{touch-action:none}section{min-width:0}p{color:#b8cbe1}input,button,select{border:1px solid #3a5874;background:#162c44;color:inherit;padding:11px 14px;font:inherit;border-radius:9px;max-width:100%;margin:5px 3px 5px 0}button{cursor:pointer}button:hover{color:#73edce}button:first-of-type{background:#73edce;color:#102032;border-color:#73edce;font-weight:650}input[type=range]{display:block;width:100%;accent-color:#73edce}output{display:block;padding:16px 0;font:15px/1.7 monospace;color:#ffe395;white-space:pre-line;overflow-wrap:anywhere}#view{padding:18px;overflow-wrap:anywhere}img,video{max-width:100%}label{display:block}#view img{width:48%;margin:1%;border-radius:6px}a{color:#73edce}@media(max-width:690px){main{display:block}section{margin-top:20px}h1{margin:14px 0 20px}}
+</style><small>VAGIF ISMAYILOV　 /　 SIMULATED　 /　 21 LANDMARKS</small><h1>Pinch detector</h1>
+<main><canvas id="board" width="640" height="480"></canvas><section><p>Drag the mint fingertip toward the thumb or adjust the slider. The trigger uses the camera prototype’s 30-pixel threshold on a 640 × 480 frame.</p><label>Pinch gap<input id="gap" type="range" min="0" max="225" value="128"></label><button id="close">Pinch</button><button id="open">Release</button><p>Synthetic coordinates only. No camera or model inference.</p><output id="status" aria-live="polite"></output></section></main>
+<script>
+const $=id=>document.getElementById(id),statusText=text=>$("status").textContent=text;
+const board=$("board"),ctx=board?.getContext("2d");
+async function data(args){
+ const r=await fetch("/data?"+new URLSearchParams(args),{headers:{"X-Demo":"local"}});
+ if(!r.ok)throw Error("Could not load this example. Check the local server.");
+ return r.json();
+}
+window.addEventListener("unhandledrejection",e=>statusText(e.reason.message));
+
+let tip=[224,152],thumb=[224,280];
+function draw(){
+ const pts=[[338,427],[244,405],[181,363],[176,313],thumb,[274,281],[262,207],[(tip[0]+262)/2,(tip[1]+207)/2],tip,[335,270],[338,177],[344,105],[346,49],[392,285],[410,200],[422,138],[431,94],[440,312],[470,251],[490,215],[504,188]];
+ ctx.clearRect(0,0,640,480);
+ const dist=Math.hypot(tip[0]-224,tip[1]-280), on=dist<30;
+ ctx.lineWidth=6;ctx.lineCap="round";
+ for(const path of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0],[4,8]]){
+ ctx.strokeStyle=path.length===2&&path[0]===4?(on?"#70edcb":"#ffba79"):"#577fa9";ctx.beginPath();for(const i of path)ctx.lineTo(...pts[i]);ctx.stroke()}
+ pts.forEach(([x,y],i)=>{ctx.fillStyle=i===8?"#70edcb":i===4?"#ffba79":"#dfedff";ctx.beginPath();ctx.arc(x,y,i===8||i===4?14:8,0,7);ctx.fill()});
+ statusText((on?"TRIGGER ON":"IDLE")+"   /   "+dist.toFixed(1)+" px");
+}
+function set(n){$("gap").value=n;tip=[224,280-n];draw()}
+$("gap").oninput=e=>set(+e.target.value);$("close").onclick=()=>set(9);$("open").onclick=()=>set(180);
+board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);move(e)};
+board.onpointermove=e=>{if(board.hasPointerCapture(e.pointerId))move(e)};
+function move(e){let r=board.getBoundingClientRect(),x=(e.clientX-r.left)*640/r.width-224,y=(e.clientY-r.top)*480/r.height-280;
+let scale=Math.min(1,225/Math.hypot(x,y));tip=[224+x*scale,Math.min(454,280+y*scale)];$("gap").value=Math.hypot(tip[0]-224,tip[1]-280);draw()}
+draw()
+</script></html>

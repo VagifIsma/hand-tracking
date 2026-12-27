@@ -2,6 +2,10 @@
 
 A desktop camera diagnostic for checking hand landmarks and frame rate before using the camera in a VR prototype.
 
+## Interactive demo
+
+Open [demo.html](demo.html) locally in a browser. Drag the mint fingertip or use the slider to change the gap. The simulation draws 21 landmarks in a 640 × 480 coordinate system. As in the camera script, a distance below 30 pixels activates the trigger. The demo simulates landmarks without using MediaPipe inference or opening a camera.
+
 ```mermaid
 flowchart LR
     Camera --> OpenCV --> Hands[MediaPipe Hands] --> Overlay
